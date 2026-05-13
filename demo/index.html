@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whitney Collection Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root { --bg: #fff; --text: #1a1a1a; --muted: #666; --border: #d8d8d8; --panel: #f5f5f5; --f: "Inter", sans-serif; }
+      body { background: var(--bg); color: var(--text); font-family: var(--f); min-height: 100vh; }
+
+      /* ── SEARCH BAR ── */
+      .search-bar {
+        display: flex; align-items: center; gap: 12px;
+        padding: 16px 24px; border-bottom: 1px solid var(--border);
+      }
+      .search-wrap {
+        flex: 1; display: flex; align-items: center; gap: 10px;
+        border-bottom: 2px solid var(--text); padding-bottom: 8px;
+      }
+      .search-wrap input {
+        flex: 1; background: none; border: none; font-family: var(--f);
+        font-size: 20px; color: var(--text); outline: none;
+      }
+      .search-wrap input::placeholder { color: #bbb; }
+      .search-wrap svg { flex-shrink: 0; color: var(--muted); }
+      .search-clear {
+        background: none; border: none; font-family: var(--f); font-size: 12px;
+        color: var(--muted); cursor: pointer; padding: 0; flex-shrink: 0;
+        visibility: hidden;
+      }
+      .search-clear.show { visibility: visible; }
+
+      /* ── TOOLBAR ── */
+      .toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 24px; border-bottom: 1px solid var(--border);
+      }
+      .toolbar-left { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+      .view-num {
+        background: none; border: none; font-family: var(--f); font-size: 13px;
+        cursor: pointer; color: var(--muted); padding: 0 3px;
+      }
+      .view-num.active { color: var(--text); font-weight: 600; }
+      .view-sep { color: var(--border); user-select: none; }
+      .filter-btn {
+        display: flex; align-items: center; gap: 8px; background: none; border: none;
+        font-family: var(--f); font-size: 13px; color: var(--text); cursor: pointer; padding: 4px 0;
+      }
+      .filter-btn svg { transition: transform 0.22s; }
+      .filter-btn.open svg { transform: rotate(180deg); }
+
+      /* ── FILTER PANEL ── */
+      .filter-panel { background: var(--panel); border-bottom: 1px solid var(--border); padding: 24px 24px 20px; display: none; }
+      .filter-panel.open { display: block; }
+
+      .fp-checks { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 20px; }
+      .fp-check { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; font-weight: 500; }
+      .fp-check input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--text); }
+
+      .fp-selects { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+      .fp-select {
+        border: 1px solid var(--text); background: var(--bg); font-family: var(--f);
+        font-size: 13px; padding: 7px 36px 7px 12px; cursor: pointer; appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%231a1a1a'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 10px center;
+      }
+      .fp-through { font-size: 13px; color: var(--muted); }
+
+      /* ── META BAR ── */
+      .meta-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 7px 24px; border-bottom: 1px solid var(--border);
+        font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+        min-height: 33px;
+      }
+      .meta-left { display: flex; align-items: center; gap: 8px; }
+      .meta-count { color: var(--text); font-weight: 600; }
+      .meta-page { color: var(--muted); }
+      .meta-right { display: flex; align-items: center; gap: 6px; }
+      .meta-facet { color: var(--text); }
+      .meta-sep { color: var(--border); }
+      .meta-time { color: #aaa; }
+
+      /* ── GRID ── */
+      .grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); }
+      .card { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); cursor: pointer; overflow: hidden; }
+      .card-img { width: 100%; aspect-ratio: 4/3; overflow: hidden; }
+      .card-img-inner { width: 100%; height: 100%; transition: transform 0.4s; background: #eee; }
+      .card:hover .card-img-inner { transform: scale(1.04); }
+      .card-body { padding: 12px 14px 18px; }
+      .card-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; line-height: 1.35; }
+      .card-meta { font-size: 12px; color: var(--muted); font-style: italic; }
+
+      /* ── EMPTY STATE ── */
+      .empty { grid-column: 1/-1; padding: 64px 24px; font-size: 14px; color: var(--muted); }
+
+      /* no right border on last col */
+      .grid[style*="--cols: 3"] .card:nth-child(3n) { border-right: none; }
+      .grid[style*="--cols: 5"] .card:nth-child(5n) { border-right: none; }
+    </style>
+  </head>
+  <body>
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar">
+      <div class="search-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M17 17l4 4"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search artists and works&hellip;" autocomplete="off" />
+      </div>
+      <button class="search-clear" id="searchClear">Clear</button>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span>View:</span>
+        <button class="view-num active" data-cols="3">3</button>
+        <span class="view-sep">/</span>
+        <button class="view-num" data-cols="5">5</button>
+      </div>
+      <button class="filter-btn" id="filterBtn">
+        Filter &amp; Sort
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1L5 5L9 1" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- FILTER PANEL -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="fp-checks">
+        <label class="fp-check"><input type="checkbox" id="chkImage" checked /> Has image</label>
+        <label class="fp-check"><input type="checkbox" id="chkOnView" /> On view in the Museum</label>
+        <label class="fp-check"><input type="checkbox" id="chkRecent" /> Recent acquisition</label>
+        <label class="fp-check"><input type="checkbox" id="chkUncatalogued" /> Include uncatalogued works</label>
+      </div>
+      <div class="fp-selects">
+        <select class="fp-select" id="selClassification">
+          <option value="">Any classification</option>
+          <option value="Painting">Painting</option>
+          <option value="Photography">Photography</option>
+          <option value="Drawing">Drawing</option>
+          <option value="Sculpture">Sculpture</option>
+          <option value="Film">Film</option>
+          <option value="Print">Print</option>
+        </select>
+        <select class="fp-select" id="selSort">
+          <option value="">Sort: Default</option>
+          <option value="az">Sort: A–Z</option>
+          <option value="za">Sort: Z–A</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- META BAR -->
+    <div class="meta-bar">
+      <div class="meta-left">
+        <span class="meta-count" id="metaCount">0 results</span>
+        <span class="meta-sep">—</span>
+        <span class="meta-page" id="metaPage">p.1 / 1</span>
+      </div>
+      <div class="meta-right" id="metaFacets"></div>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid" id="grid" style="--cols: 3;"></div>
+
+    <script>
+      const ALL = [
+        { title: "Abstraction in Orange", artist: "Charley Toorop", year: 1932, type: "Painting" },
+        { title: "Group Portrait",        artist: "Iriée Zamblé",   year: 2019, type: "Painting" },
+        { title: "Self-Portrait with Brushes", artist: "Else Berg", year: 1924, type: "Painting" },
+        { title: "Composition No. 4",     artist: "Max Beckmann",   year: 1940, type: "Painting" },
+        { title: "Evening Study",         artist: "Lee Krasner",    year: 1953, type: "Drawing"  },
+        { title: "Blue Period",           artist: "Joan Mitchell",  year: 1958, type: "Painting" },
+        { title: "Untitled (Red)",        artist: "Mark Rothko",    year: 1956, type: "Painting" },
+        { title: "Landscape with Figures", artist: "Alice Neel",   year: 1944, type: "Drawing"  },
+        { title: "Interior Still Life",   artist: "Florine Stettheimer", year: 1921, type: "Painting" },
+        { title: "City Night",            artist: "Georgia O'Keeffe", year: 1926, type: "Photography" },
+        { title: "Forms in Space",        artist: "Louise Nevelson", year: 1962, type: "Sculpture" },
+        { title: "The River",             artist: "Helen Frankenthaler", year: 1964, type: "Painting" },
+        { title: "Construction",          artist: "David Smith",    year: 1950, type: "Sculpture" },
+        { title: "Movement Study",        artist: "Franz Kline",    year: 1955, type: "Drawing"  },
+        { title: "Collage IV",            artist: "Romare Bearden", year: 1970, type: "Print"    },
+        { title: "Stillness",             artist: "Agnes Martin",   year: 1967, type: "Painting" },
+        { title: "Untitled Film Still",   artist: "Cindy Sherman",  year: 1978, type: "Photography" },
+        { title: "Four Darks in Red",     artist: "Mark Rothko",    year: 1958, type: "Painting" },
+        { title: "The White Square",      artist: "Ad Reinhardt",   year: 1960, type: "Painting" },
+        { title: "Birdcage Study",        artist: "Joseph Cornell", year: 1950, type: "Sculpture" },
+        { title: "Dunes at Sunset",       artist: "Georgia O'Keeffe", year: 1928, type: "Photography" },
+        { title: "Woman I",               artist: "Willem de Kooning", year: 1952, type: "Painting" },
+        { title: "Elegy",                 artist: "Robert Motherwell", year: 1958, type: "Painting" },
+        { title: "Black Mountain",        artist: "Franz Kline",    year: 1952, type: "Drawing"  },
+        { title: "Autumn Rhythm",         artist: "Jackson Pollock", year: 1950, type: "Painting" },
+        { title: "Reel",                  artist: "Martha Rosler",  year: 1973, type: "Film"     },
+        { title: "Semiotics of the Kitchen", artist: "Martha Rosler", year: 1975, type: "Film"   },
+        { title: "Green on Blue",         artist: "Mark Rothko",    year: 1956, type: "Painting" },
+        { title: "Figure Study",          artist: "Alice Neel",     year: 1967, type: "Drawing"  },
+        { title: "Night Study II",        artist: "Lee Krasner",    year: 1960, type: "Print"    },
+      ];
+
+      const grid        = document.getElementById("grid");
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      const metaCount   = document.getElementById("metaCount");
+      const metaPage    = document.getElementById("metaPage");
+      const metaFacets  = document.getElementById("metaFacets");
+      const selClass    = document.getElementById("selClassification");
+      const selSort     = document.getElementById("selSort");
+
+      function getFiltered() {
+        const q    = searchInput.value.trim().toLowerCase();
+        const cls  = selClass.value;
+        let data = ALL.filter(a => {
+          if (cls && a.type !== cls) return false;
+          if (!q) return true;
+          return a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q);
+        });
+
+        const sort = selSort.value;
+        if (sort === "az") data.sort((a,b) => a.title.localeCompare(b.title));
+        if (sort === "za") data.sort((a,b) => b.title.localeCompare(a.title));
+        if (sort === "newest") data.sort((a,b) => b.year - a.year);
+        if (sort === "oldest") data.sort((a,b) => a.year - b.year);
+        return data;
+      }
+
+      function buildFacets(data) {
+        const counts = {};
+        data.forEach(a => counts[a.type] = (counts[a.type] || 0) + 1);
+        return Object.entries(counts).sort((a,b) => b[1]-a[1]);
+      }
+
+      function render() {
+        const t0 = performance.now();
+        const data = getFiltered();
+        const ms   = Math.round(performance.now() - t0);
+
+        // cards
+        grid.innerHTML = data.length
+          ? data.map(a => `
+              <div class="card">
+                <div class="card-img"><div class="card-img-inner"></div></div>
+                <div class="card-body">
+                  <div class="card-title">${a.title}</div>
+                  <div class="card-meta">${a.artist}, ${a.year}</div>
+                </div>
+              </div>`).join("")
+          : `<div class="empty">No results for &ldquo;${searchInput.value}&rdquo;</div>`;
+
+        // meta bar
+        const n = data.length;
+        metaCount.textContent = `${n} result${n !== 1 ? "s" : ""}`;
+        metaPage.textContent  = "p.1 / 1";
+
+        const facets = buildFacets(data);
+        metaFacets.innerHTML = [
+          ...facets.map(([ type, count ]) =>
+            `<span class="meta-facet">${type} (${count})</span>`
+          ).join('<span class="meta-sep"> · </span>'),
+          `<span class="meta-sep">&nbsp;&nbsp;</span><span class="meta-time">${ms}ms</span>`,
+        ].join("");
+
+        // clear button
+        searchClear.classList.toggle("show", searchInput.value.length > 0);
+      }
+
+      // wire up events
+      searchInput.addEventListener("input", render);
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        searchInput.focus();
+        render();
+      });
+      selClass.addEventListener("change", render);
+      selSort.addEventListener("change", render);
+      document.querySelectorAll(".fp-check input").forEach(c => c.addEventListener("change", render));
+
+      document.querySelectorAll(".view-num").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".view-num").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          grid.style.setProperty("--cols", btn.dataset.cols);
+        });
+      });
+
+      const filterBtn   = document.getElementById("filterBtn");
+      const filterPanel = document.getElementById("filterPanel");
+      filterBtn.addEventListener("click", () => {
+        filterBtn.classList.toggle("open");
+        filterPanel.classList.toggle("open");
+      });
+
+      render();
+    </script>
+  </body>
+</html>

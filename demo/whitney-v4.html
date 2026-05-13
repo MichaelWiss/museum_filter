@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Fragment+Mono:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #4a2fd0;
+        --ink: #ffffff;
+        --muted: #c5b8f5;
+        --faint: #6a52d8;
+        --xfaint: #3a24a8;
+        --accent: #7df0ff;
+        --accent2: #b8f5ff;
+        --red: #ff7a7a;
+        --f-disp: "Bebas Neue", "Arial Black", sans-serif;
+        --f-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+        --f-mono: "Fragment Mono", monospace;
+      }
+
+      html {
+        font-size: 16px;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--f-body);
+        min-height: 100vh;
+      }
+
+      /* ── NAV ── */
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        border-bottom: 1px solid var(--ink);
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        background: var(--bg);
+        height: 52px;
+      }
+      .nav-wordmark {
+        font-family: var(--f-disp);
+        font-size: 20px;
+        letter-spacing: 0.08em;
+        color: var(--ink);
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+      .nav-tabs {
+        display: flex;
+      }
+      .nav-tab {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0 14px;
+        height: 52px;
+        transition:
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .nav-tab:hover {
+        color: var(--ink);
+      }
+      .nav-tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .nav-search-wrap {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--ink);
+        gap: 6px;
+      }
+      .nav-search-wrap input {
+        background: none;
+        border: none;
+        font-family: var(--f-mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        padding: 4px 0;
+        width: 160px;
+        outline: none;
+        transition: width 0.3s;
+      }
+      .nav-search-wrap input:focus {
+        width: 200px;
+      }
+      .nav-search-wrap input::placeholder {
+        color: var(--muted);
+      }
+      .nav-search-wrap button {
+        background: none;
+        border: none;
+        font-family: var(--f-mono);
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.12s;
+        padding: 2px 0;
+      }
+      .nav-search-wrap button:hover {
+        color: var(--ink);
+      }
+
+      /* ── MASTHEAD ── */
+      .masthead {
+        padding: 44px 28px 0;
+        border-bottom: 1px solid var(--ink);
+        overflow: hidden;
+      }
+      .masthead-eyebrow {
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .masthead-title {
+        font-family: var(--f-disp);
+        font-size: clamp(72px, 13vw, 180px);
+        line-height: 0.88;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-right: -28px; /* bleed */
+      }
+      .masthead-title .outline {
+        color: transparent;
+        -webkit-text-stroke: 2px var(--accent);
+      }
+      .masthead-stats {
+        display: flex;
+        gap: 0;
+        border-top: 1px solid var(--faint);
+        margin-top: 20px;
+      }
+      .mstat {
+        padding: 12px 24px 12px 0;
+        border-right: 1px solid var(--faint);
+        margin-right: 24px;
+      }
+      .mstat:last-child {
+        border-right: none;
+      }
+      .mstat-n {
+        font-family: var(--f-disp);
+        font-size: 26px;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+      .mstat-l {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      /* ── FILTER BAR ── */
+      .filter-bar {
+        display: flex;
+        align-items: stretch;
+        border-bottom: 1px solid var(--ink);
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: var(--bg);
+        position: sticky;
+        top: 52px;
+        z-index: 190;
+      }
+      .filter-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .fb-label {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0 16px 0 28px;
+        border-right: 1px solid var(--faint);
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .fb-pills {
+        display: flex;
+      }
+      .fb-pill {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 14px 14px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition:
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .fb-pill:hover {
+        color: var(--ink);
+      }
+      .fb-pill.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .fb-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 28px 0 20px;
+        border-left: 1px solid var(--faint);
+        flex-shrink: 0;
+      }
+      .fb-sort {
+        background: none;
+        border: none;
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        appearance: none;
+        outline: none;
+      }
+      .fb-sort option {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .vbtns {
+        display: flex;
+        gap: 4px;
+      }
+      .vb {
+        background: none;
+        border: 1px solid var(--faint);
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.12s;
+      }
+      .vb:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .vb.active {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+
+      /* ── ACTIVE CHIPS ── */
+      .active-chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 8px 28px;
+        border-bottom: 1px solid var(--faint);
+        min-height: 0;
+      }
+      .active-chips:empty {
+        display: none;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--ink);
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink);
+        padding: 3px 8px 3px 10px;
+        cursor: pointer;
+        background: none;
+        transition: background 0.12s;
+      }
+      .chip:hover {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      /* ── META BAR ── */
+      .meta-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 28px;
+        border-bottom: 1px solid var(--faint);
+      }
+      .meta-count {
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .meta-count strong {
+        color: var(--ink);
+        font-weight: 400;
+      }
+      .meta-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .perf {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--faint);
+      }
+      .perf em {
+        color: var(--muted);
+        font-style: normal;
+      }
+      .facet-summary {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      /* ── BANNERS ── */
+      .banner {
+        padding: 10px 28px;
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        display: none;
+      }
+      .banner.show {
+        display: block;
+      }
+      .banner.err {
+        background: #fff3f3;
+        border-bottom: 1px solid #e8b4b4;
+        color: var(--red);
+      }
+      .banner.warn {
+        background: #fffbe8;
+        border-bottom: 1px solid #e8d880;
+        color: #806800;
+      }
+
+      /* ── RETRY BUTTON ── */
+      .retry-btn {
+        display: none;
+        margin: 24px 28px 0;
+        background: none;
+        border: 1px solid var(--ink);
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink);
+        padding: 8px 20px;
+        cursor: pointer;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+      .retry-btn:hover {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .retry-btn.show {
+        display: inline-block;
+      }
+
+      /* ── GRID ── */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        padding: 28px;
+        background: transparent;
+      }
+      .grid.c2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid.c1 {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 0;
+      }
+
+      /* ── CARD ── */
+      .card {
+        background: transparent;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* 3-col / 2-col */
+      .grid:not(.c1) .card-img {
+        width: 100%;
+        aspect-ratio: 1/0.78;
+        overflow: hidden;
+        background: var(--xfaint);
+        position: relative;
+      }
+      .grid:not(.c1) .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .grid:not(.c1) .card:hover .card-img img {
+        transform: scale(1.04);
+      }
+      .grid:not(.c1) .card-img .no-img {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--f-disp);
+        font-size: clamp(36px, 5vw, 72px);
+        color: var(--faint);
+      }
+      .grid:not(.c1) .card-body {
+        padding: 12px 0 4px;
+      }
+      /* sweep line */
+      .grid:not(.c1) .card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--ink);
+        transition: width 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .grid:not(.c1) .card:hover::after {
+        width: 100%;
+      }
+
+      /* list */
+      .grid.c1 .card {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        border-bottom: 1px solid var(--faint);
+      }
+      .grid.c1 .card-img {
+        width: 110px;
+        overflow: hidden;
+        background: var(--xfaint);
+        border-right: 1px solid var(--faint);
+      }
+      .grid.c1 .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s;
+      }
+      .grid.c1 .card:hover .card-img img {
+        transform: scale(1.06);
+      }
+      .grid.c1 .card-img .no-img {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--f-disp);
+        font-size: 28px;
+        color: var(--faint);
+      }
+      .grid.c1 .card-body {
+        padding: 14px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .grid.c1 .card:hover {
+        background: var(--xfaint);
+      }
+
+      /* body contents */
+      .card-tag {
+        font-family: var(--f-mono);
+        font-size: 8.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 5px;
+      }
+      .card-title {
+        font-family: var(--f-body);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .grid.c2 .card-title {
+        font-size: 18px;
+      }
+      .card-sub {
+        font-family: var(--f-body);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .card-date {
+        font-family: var(--f-mono);
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── SKELETON ── */
+      .skel {
+        background: var(--bg);
+        position: relative;
+        overflow: hidden;
+      }
+      .grid:not(.c1) .skel {
+        aspect-ratio: 1/1.45;
+      }
+      .grid.c1 .skel {
+        height: 80px;
+        border-bottom: 1px solid var(--faint);
+      }
+      .skel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 0, 0, 0.04),
+          transparent
+        );
+        animation: sk 1.4s ease-in-out infinite;
+        transform: translateX(-100%);
+      }
+      @keyframes sk {
+        to {
+          transform: translateX(100%);
+        }
+      }
+
+      /* ── STATE BLOCKS ── */
+      .state-block {
+        grid-column: 1/-1;
+        padding: 64px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .state-big {
+        font-family: var(--f-disp);
+        font-size: clamp(64px, 10vw, 120px);
+        color: var(--faint);
+        line-height: 1;
+      }
+      .state-msg {
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .state-hint {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--faint);
+      }
+
+      /* ── PARTIAL ERROR STRIP (within grid) ── */
+      .partial-banner {
+        grid-column: 1/-1;
+        padding: 10px 28px;
+        background: #fffbe8;
+        border-bottom: 1px solid #e8d880;
+        font-family: var(--f-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.06em;
+        color: #806800;
+      }
+
+      /* ── PAGINATION ── */
+      .pagination {
+        display: flex;
+        gap: 0;
+        padding: 28px;
+        border-bottom: 1px solid var(--faint);
+      }
+      .pg {
+        background: none;
+        border: none;
+        border-right: 1px solid var(--faint);
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 8px 14px;
+        transition: all 0.12s;
+      }
+      .pg:last-child {
+        border-right: none;
+      }
+      .pg:hover:not(:disabled) {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .pg.active {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .pg:disabled {
+        opacity: 0.2;
+        cursor: default;
+      }
+
+      /* ── MODAL ── */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        z-index: 500;
+        display: none;
+        overflow-y: auto;
+        padding: 40px 20px;
+      }
+      .scrim.open {
+        display: block;
+      }
+      .modal {
+        background: var(--bg);
+        max-width: 1000px;
+        margin: 0 auto;
+        border: 1px solid var(--ink);
+        animation: mup 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+      }
+      @keyframes mup {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--ink);
+      }
+      .modal-head-label {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .modal-close {
+        background: none;
+        border: none;
+        font-family: var(--f-mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.12s;
+      }
+      .modal-close:hover {
+        color: var(--ink);
+      }
+      .modal-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .modal-img-side {
+        min-height: 380px;
+        background: var(--xfaint);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 28px;
+        border-right: 1px solid var(--faint);
+      }
+      .modal-img-side img {
+        max-width: 100%;
+        max-height: 520px;
+        object-fit: contain;
+      }
+      .modal-img-none {
+        font-family: var(--f-disp);
+        font-size: 56px;
+        color: var(--faint);
+      }
+      .modal-info {
+        padding: 28px 28px 28px;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-dept {
+        font-family: var(--f-mono);
+        font-size: 9px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .modal-title {
+        font-family: var(--f-body);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 5px;
+      }
+      .modal-artist {
+        font-family: var(--f-mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+      .modal-hr {
+        border: none;
+        border-top: 1px solid var(--faint);
+        margin: 0 0 18px;
+      }
+      .mf {
+        margin-bottom: 13px;
+      }
+      .mf-l {
+        font-family: var(--f-mono);
+        font-size: 8.5px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--faint);
+        margin-bottom: 3px;
+      }
+      .mf-v {
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+      .modal-link {
+        display: inline-block;
+        margin-top: auto;
+        padding-top: 20px;
+        font-family: var(--f-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid var(--faint);
+        padding-bottom: 2px;
+        transition:
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .modal-link:hover {
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+
+      /* ── FOOT MASTHEAD ── */
+      .foot-masthead {
+        padding: 40px 28px 32px;
+        background: var(--accent);
+        color: #1a0066;
+        border-top: 1px solid var(--ink);
+        overflow: hidden;
+      }
+      .foot-title {
+        font-family: var(--f-disp);
+        font-size: clamp(52px, 10vw, 130px);
+        line-height: 0.9;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #1a0066;
+      }
+      .foot-sub {
+        margin-top: 14px;
+        font-family: var(--f-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #1a0066;
+        opacity: 0.7;
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 760px) {
+        .masthead-title {
+          font-size: 18vw;
+        }
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid.c2 {
+          grid-template-columns: 1fr;
+        }
+        .modal-body {
+          grid-template-columns: 1fr;
+        }
+        .modal-img-side {
+          min-height: 260px;
+          border-right: none;
+          border-bottom: 1px solid var(--ink);
+        }
+        .nav-tabs .nav-tab {
+          padding: 0 10px;
+          font-size: 9px;
+        }
+        .masthead-stats {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 500px) {
+        nav {
+          padding: 0 16px;
+        }
+        .nav-search-wrap input {
+          width: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav>
+      <span class="nav-wordmark">Collection</span>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('artworks', this)">
+          Works
+        </button>
+        <button class="nav-tab" onclick="switchTab('artists', this)">
+          Artists
+        </button>
+        <button class="nav-tab" onclick="switchTab('exhibitions', this)">
+          Exhibitions
+        </button>
+      </div>
+      <div class="nav-right">
+        <div class="nav-search-wrap">
+          <input id="q" type="text" placeholder="Search" autocomplete="off" />
+          <button onclick="triggerSearch()">→</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MASTHEAD -->
+    <div class="masthead">
+      <div class="masthead-eyebrow">Permanent Collection</div>
+      <div class="masthead-title" id="masthead-title">
+        <div>Collection</div>
+        <div class="outline">Filter</div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <span class="fb-label">Filter</span>
+      <div class="fb-pills" id="fb-pills"></div>
+      <div class="fb-right">
+        <select class="fb-sort" id="fb-sort" onchange="onSortChange()">
+          <option value="">Default</option>
+          <option value="title+asc">A → Z</option>
+          <option value="title+desc">Z → A</option>
+        </select>
+        <div class="vbtns">
+          <button
+            class="vb active"
+            id="vb-3"
+            onclick="setView(3)"
+            title="3-col"
+          >
+            ⊞
+          </button>
+          <button class="vb" id="vb-2" onclick="setView(2)" title="2-col">
+            ▦
+          </button>
+          <button class="vb" id="vb-1" onclick="setView(1)" title="List">
+            ≡
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE FILTER CHIPS -->
+    <div class="active-chips" id="active-chips"></div>
+
+    <!-- META BAR -->
+    <div class="meta-bar">
+      <div class="meta-count" id="meta-count">—</div>
+      <div class="meta-right">
+        <div class="facet-summary" id="facet-summary"></div>
+        <div class="perf" id="perf"></div>
+      </div>
+    </div>
+
+    <!-- BANNERS -->
+    <div class="banner err" id="err-banner"></div>
+    <div class="banner warn" id="warn-banner"></div>
+    <button class="retry-btn" id="retry-btn" onclick="run()">↺ Retry</button>
+
+    <!-- GRID -->
+    <div class="grid" id="grid"></div>
+
+    <!-- PAGINATION -->
+    <div class="pagination" id="pagination"></div>
+
+    <!-- FOOT MASTHEAD -->
+    <div class="foot-masthead">
+      <div class="foot-title">Collection<br />Filter</div>
+      <div class="foot-sub">Multi-source data browser — demo project</div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="scrim" id="scrim" onclick="onScrimClick(event)">
+      <div class="modal" id="modal">
+        <div class="modal-head">
+          <span class="modal-head-label" id="modal-label">Work</span>
+          <button class="modal-close" onclick="closeModal()">Close ×</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-img-side" id="modal-img"></div>
+          <div class="modal-info" id="modal-info"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ════════════════════════════════════════════════════════════════════
+      //  TYPES  (documented as JSDoc for interview readability)
+      // ════════════════════════════════════════════════════════════════════
+      /**
+       * @typedef {Object} SearchParams
+       * @property {string}  endpoint   - 'artworks' | 'artists' | 'exhibitions'
+       * @property {string}  q          - free-text query
+       * @property {string}  filterKey  - ransack field key e.g. 'classification'
+       * @property {string}  filterVal  - value for that field
+       * @property {string}  sort       - e.g. 'title+asc'
+       * @property {number}  page
+       * @property {string}  [signal]   - AbortSignal for cancellation
+       */
+      /**
+       * @typedef {Object} SearchResult
+       * @property {Array}   hits
+       * @property {number}  totalHits
+       * @property {number}  page
+       * @property {number}  totalPages
+       * @property {Object}  facets          - {classification: [{value,count}]}
+       * @property {number}  processingTimeMs
+       * @property {boolean} partial         - true if some data loaded despite error
+       */
+
+      // ════════════════════════════════════════════════════════════════════
+      //  SEARCH ADAPTER — Whitney REST API
+      //  Swap this object for an algoliaAdapter or elasticAdapter without
+      //  touching any UI code.
+      // ════════════════════════════════════════════════════════════════════
+      const whitneyAdapter = {
+        _cache: new Map(),
+
+        _cacheKey(params) {
+          return JSON.stringify({
+            ep: params.endpoint,
+            q: params.q,
+            fk: params.filterKey,
+            fv: params.filterVal,
+            s: params.sort,
+            p: params.page,
+          });
+        },
+
+        async search(params) {
+          const key = this._cacheKey(params);
+          if (this._cache.has(key)) return this._cache.get(key);
+
+          const url = new URL(`https://whitney.org/api/${params.endpoint}`);
+          if (params.q) url.searchParams.set("q[title_cont_all]", params.q);
+          if (params.sort) url.searchParams.set("q[s]", params.sort);
+          if (params.filterKey && params.filterVal)
+            url.searchParams.set(
+              `q[${params.filterKey}_cont]`,
+              params.filterVal,
+            );
+          if (params.page > 1) url.searchParams.set("page", params.page);
+
+          const res = await fetch(url, { signal: params.signal });
+          if (!res.ok) throw new Error(`Whitney API ${res.status}`);
+          const json = await res.json();
+
+          const hits = json.data || [];
+          const meta = json.meta || {};
+          const result = {
+            hits,
+            totalHits: meta.total_count || hits.length,
+            page: meta.current_page || params.page,
+            totalPages: meta.total_pages || 1,
+            facets: this._buildFacets(hits, params.endpoint),
+            processingTimeMs: 0, // stamped by client wrapper
+            partial: false,
+          };
+
+          this._cache.set(key, result);
+          return result;
+        },
+
+        // Build lightweight client-side facets from the loaded page of hits.
+        // A real backend (Algolia/Elastic) would return these pre-computed.
+        _buildFacets(hits, endpoint) {
+          const facets = {};
+          if (endpoint !== "artworks") return facets;
+
+          const countField = (field) => {
+            const counts = {};
+            hits.forEach((h) => {
+              const a = h.attributes || h;
+              const v = a[field];
+              if (v) counts[v] = (counts[v] || 0) + 1;
+            });
+            return Object.entries(counts)
+              .map(([value, count]) => ({ value, count }))
+              .sort((a, b) => b.count - a.count)
+              .slice(0, 5);
+          };
+
+          facets.classification = countField("classification");
+          return facets;
+        },
+      };
+
+      // ════════════════════════════════════════════════════════════════════
+      //  MET ADAPTER — Met Museum public collection API
+      //  Differences from Whitney:
+      //   • /search returns ALL matching objectIDs in one call (no pagination)
+      //   • Object detail requires a second call per id  → batch-fetch the slice
+      //   • No server-side sort
+      //   • Empty browse not supported (q required, OR a department filter)
+      //   • Filter facet = department (loaded once from /departments)
+      // ════════════════════════════════════════════════════════════════════
+      const metAdapter = {
+        BASE: "https://collectionapi.metmuseum.org/public/collection/v1",
+        PAGE_SIZE: 18,
+        _resultCache: new Map(), // page-level results
+        _idCache: new Map(), // full objectIDs array per query+filter
+        _objCache: new Map(), // individual object data, keyed by id (reused by modal)
+        _depts: null,
+
+        _key(params) {
+          return JSON.stringify({
+            q: params.q,
+            fk: params.filterKey,
+            fv: params.filterVal,
+            p: params.page,
+          });
+        },
+
+        async loadDepartments() {
+          if (this._depts) return this._depts;
+          const r = await fetch(`${this.BASE}/departments`);
+          if (!r.ok) throw new Error(`Met /departments ${r.status}`);
+          const j = await r.json();
+          this._depts = j.departments || [];
+          return this._depts;
+        },
+
+        async search(params) {
+          // Met requires either q or a department filter
+          if (!params.q && !params.filterVal) {
+            return {
+              hits: [],
+              totalHits: 0,
+              page: 1,
+              totalPages: 0,
+              facets: {},
+              processingTimeMs: 0,
+              partial: false,
+              needsQuery: true,
+            };
+          }
+
+          const cacheKey = this._key(params);
+          if (this._resultCache.has(cacheKey))
+            return this._resultCache.get(cacheKey);
+
+          // 1. Get the full objectIDs list (cached per query+filter)
+          const idKey = JSON.stringify({ q: params.q, fv: params.filterVal });
+          let ids = this._idCache.get(idKey);
+          if (!ids) {
+            const url = new URL(`${this.BASE}/search`);
+            url.searchParams.set("hasImages", "true");
+            url.searchParams.set("q", params.q || "*");
+            if (params.filterVal)
+              url.searchParams.set("departmentId", params.filterVal);
+            const r = await fetch(url, { signal: params.signal });
+            if (!r.ok) throw new Error(`Met /search ${r.status}`);
+            const j = await r.json();
+            ids = j.objectIDs || [];
+            this._idCache.set(idKey, ids);
+          }
+
+          const totalHits = ids.length;
+          const totalPages = Math.max(1, Math.ceil(totalHits / this.PAGE_SIZE));
+          const page = Math.min(Math.max(1, params.page || 1), totalPages);
+          const slice = ids.slice(
+            (page - 1) * this.PAGE_SIZE,
+            page * this.PAGE_SIZE,
+          );
+
+          // 2. Batch-fetch the slice (with cache + tolerant of failures)
+          const fetches = slice.map(async (id) => {
+            if (this._objCache.has(id)) return this._objCache.get(id);
+            const r = await fetch(`${this.BASE}/objects/${id}`, {
+              signal: params.signal,
+            });
+            if (!r.ok) throw new Error(`Met /objects/${id} ${r.status}`);
+            const obj = await r.json();
+            this._objCache.set(id, obj);
+            return obj;
+          });
+          const settled = await Promise.allSettled(fetches);
+          const objects = settled
+            .filter((s) => s.status === "fulfilled")
+            .map((s) => s.value);
+          const partial =
+            settled.some((s) => s.status === "rejected") && objects.length > 0;
+
+          // 3. Map to Whitney-shaped hit so existing card renderer works unchanged
+          const hits = objects.map((o) => ({
+            id: o.objectID,
+            attributes: {
+              title: o.title || "Untitled",
+              artist_display_name: o.artistDisplayName || "Unknown",
+              date_display: o.objectDate || "",
+              classification: o.classification || o.objectName || "",
+              medium: o.medium || "",
+              dimensions: o.dimensions || "",
+              accession_number: o.accessionNumber || "",
+              credit_line: o.creditLine || "",
+              image_url: o.primaryImageSmall || o.primaryImage || "",
+              url: o.objectURL || "",
+              department: o.department || "",
+            },
+          }));
+
+          const result = {
+            hits,
+            totalHits,
+            page,
+            totalPages,
+            facets: this._buildFacets(hits),
+            processingTimeMs: 0,
+            partial,
+          };
+          this._resultCache.set(cacheKey, result);
+          return result;
+        },
+
+        _buildFacets(hits) {
+          const counts = {};
+          hits.forEach((h) => {
+            const v = h.attributes.classification;
+            if (v) counts[v] = (counts[v] || 0) + 1;
+          });
+          return {
+            classification: Object.entries(counts)
+              .map(([value, count]) => ({ value, count }))
+              .sort((a, b) => b.count - a.count)
+              .slice(0, 5),
+          };
+        },
+      };
+
+      // ════════════════════════════════════════════════════════════════════
+      //  SEARCH CLIENT — federates Whitney + Met under one unified pool.
+      //  Both adapters return Whitney-shaped hits; we tag each with _source
+      //  so detail lookups can route to the right adapter.
+      // ════════════════════════════════════════════════════════════════════
+      const searchClient = (() => {
+        let controller = null;
+
+        return {
+          async search(params) {
+            // Cancel in-flight request if new one arrives
+            if (controller) controller.abort();
+            controller = new AbortController();
+            const signal = controller.signal;
+            const t0 = performance.now();
+
+            // Met only contributes to the artworks tab AND only when there's
+            // a query (its /search endpoint requires q). Whitney always runs.
+            const wantMet = params.endpoint === "artworks" && !!params.q;
+
+            const tasks = [
+              whitneyAdapter
+                .search({ ...params, signal })
+                .then((r) => ({ src: "whitney", r }))
+                .catch((e) => ({ src: "whitney", err: e })),
+            ];
+            if (wantMet) {
+              tasks.push(
+                metAdapter
+                  .search({ ...params, signal })
+                  .then((r) => ({ src: "met", r }))
+                  .catch((e) => ({ src: "met", err: e })),
+              );
+            }
+
+            const settled = await Promise.all(tasks);
+
+            // Bubble AbortError up so run() can ignore stale responses
+            const aborted = settled.find(
+              (s) => s.err && s.err.name === "AbortError",
+            );
+            if (aborted) throw aborted.err;
+
+            const ok = settled.filter((s) => s.r);
+            if (!ok.length) {
+              // All sources errored — surface the first
+              const firstErr = settled.find((s) => s.err);
+              throw firstErr ? firstErr.err : new Error("No data");
+            }
+
+            // Tag every hit with its source for downstream routing
+            ok.forEach((s) =>
+              s.r.hits.forEach((h) => {
+                h._source = s.src;
+              }),
+            );
+
+            // Interleave hits so both sources are visible together
+            const buckets = ok.map((s) => s.r.hits.slice());
+            const merged = [];
+            let added = true;
+            while (added) {
+              added = false;
+              for (const b of buckets) {
+                if (b.length) {
+                  merged.push(b.shift());
+                  added = true;
+                }
+              }
+            }
+
+            const totalHits = ok.reduce((n, s) => n + (s.r.totalHits || 0), 0);
+            const totalPages = ok.reduce(
+              (n, s) => Math.max(n, s.r.totalPages || 1),
+              1,
+            );
+
+            // Merge facets (sum classification counts across sources)
+            const classCounts = {};
+            ok.forEach((s) => {
+              (s.r.facets?.classification || []).forEach((f) => {
+                classCounts[f.value] = (classCounts[f.value] || 0) + f.count;
+              });
+            });
+            const facets = {
+              classification: Object.entries(classCounts)
+                .map(([value, count]) => ({ value, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 5),
+            };
+
+            const partial =
+              ok.some((s) => s.r.partial) ||
+              settled.some((s) => s.err && s.err.name !== "AbortError");
+
+            return {
+              hits: merged,
+              totalHits,
+              page: params.page || 1,
+              totalPages,
+              facets,
+              partial,
+              processingTimeMs: Math.round(performance.now() - t0),
+            };
+          },
+        };
+      })();
+
+      // ════════════════════════════════════════════════════════════════════
+      //  URL SYNC  — filters are serialised into ?q=&filter=&sort=&page=
+      //  so results are shareable and survive browser back/forward.
+      // ════════════════════════════════════════════════════════════════════
+      const UrlSync = {
+        push(state) {
+          const p = new URLSearchParams();
+          if (state.endpoint !== "artworks") p.set("tab", state.endpoint);
+          if (state.q) p.set("q", state.q);
+          if (state.filterVal) p.set("filter", state.filterVal);
+          if (state.filterKey) p.set("fkey", state.filterKey);
+          if (state.sort) p.set("sort", state.sort);
+          if (state.page > 1) p.set("page", state.page);
+          const qs = p.toString();
+          history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+        },
+        read() {
+          const p = new URLSearchParams(location.search);
+          return {
+            endpoint: p.get("tab") || "artworks",
+            q: p.get("q") || "",
+            filterVal: p.get("filter") || "",
+            filterKey: p.get("fkey") || "",
+            sort: p.get("sort") || "",
+            page: parseInt(p.get("page") || "1", 10),
+          };
+        },
+      };
+
+      // ════════════════════════════════════════════════════════════════════
+      //  APP STATE
+      // ════════════════════════════════════════════════════════════════════
+      const S = { ...UrlSync.read(), view: 3 };
+      let loading = false;
+
+      // ════════════════════════════════════════════════════════════════════
+      //  TAB CONFIG
+      // ════════════════════════════════════════════════════════════════════
+      const TABS = {
+        artworks: {
+          masthead: [
+            { text: "Collection", outline: false },
+            { text: "Filter", outline: true },
+          ],
+          pills: [
+            { label: "All", key: "", val: "" },
+            { label: "Paintings", key: "classification", val: "Paintings" },
+            { label: "Photographs", key: "classification", val: "Photographs" },
+            { label: "Drawings", key: "classification", val: "Drawings" },
+            { label: "Prints", key: "classification", val: "Prints" },
+            { label: "Sculpture", key: "classification", val: "Sculpture" },
+            { label: "Video", key: "classification", val: "Video" },
+          ],
+        },
+        artists: {
+          masthead: [
+            { text: "Artists", outline: false },
+            { text: "Index", outline: true },
+          ],
+          pills: [],
+        },
+        exhibitions: {
+          masthead: [{ text: "Exhibitions", outline: false }],
+          pills: [],
+        },
+      };
+
+      // ════════════════════════════════════════════════════════════════════
+      //  CARD BUILDERS
+      // ════════════════════════════════════════════════════════════════════
+      const a = (item) => item.attributes || item;
+
+      function imgWrap(src, alt) {
+        return `<div class="card-img">
+    ${
+      src
+        ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"/>`
+        : `<div class="no-img">—</div>`
+    }
+  </div>`;
+      }
+
+      function cardBody(tag, title, sub, date) {
+        return `<div class="card-body">
+    ${tag ? `<div class="card-tag">${esc(tag)}</div>` : ""}
+    <div class="card-title">${esc(title)}</div>
+    ${sub ? `<div class="card-sub">${esc(sub)}</div>` : ""}
+    ${date ? `<div class="card-date">${esc(date)}</div>` : ""}
+  </div>`;
+      }
+
+      function artCard(item) {
+        const d = a(item);
+        const src = item._source || "whitney";
+        return `<div class="card" onclick="openWork(${item.id}, '${src}')">
+    ${imgWrap(d.image_url || d.primary_image_url || "", d.title || "")}
+    ${cardBody(d.classification, d.title || "Untitled", d.artist_display_name || d.artist || "", d.date_display || d.date || "")}
+  </div>`;
+      }
+
+      function artistCard(item) {
+        const d = a(item);
+        return `<div class="card" onclick="openArtist(${item.id})">
+    <div class="card-img"><div class="no-img" style="font-size:clamp(28px,4vw,56px)">${esc((d.name || "?").charAt(0))}</div></div>
+    ${cardBody("Artist", d.name || "Unknown", d.nationality || "", d.dates || "")}
+  </div>`;
+      }
+
+      function exhibCard(item) {
+        const d = a(item);
+        const dates = [d.start_date, d.end_date].filter(Boolean).join(" – ");
+        return `<div class="card" onclick="openExhibition(${item.id})">
+    ${imgWrap(d.image_url || d.hero_image_url || "", d.title || "")}
+    ${cardBody("Exhibition", d.title || "Untitled", "", dates)}
+  </div>`;
+      }
+
+      function buildCard(item) {
+        if (S.endpoint === "artworks") return artCard(item);
+        if (S.endpoint === "artists") return artistCard(item);
+        if (S.endpoint === "exhibitions") return exhibCard(item);
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  RENDER
+      // ════════════════════════════════════════════════════════════════════
+      function applyGrid() {
+        const g = document.getElementById("grid");
+        g.className =
+          "grid" + (S.view === 2 ? " c2" : S.view === 1 ? " c1" : "");
+      }
+
+      function renderSkels() {
+        applyGrid();
+        const n = S.view === 1 ? 10 : S.view === 2 ? 6 : 12;
+        document.getElementById("grid").innerHTML = Array.from(
+          { length: n },
+          () => `<div class="skel"></div>`,
+        ).join("");
+      }
+
+      function renderGrid(hits, partial) {
+        applyGrid();
+        const g = document.getElementById("grid");
+        let html = "";
+        if (partial) {
+          html += `<div class="partial-banner">⚠ Partial results — some items failed to load</div>`;
+        }
+        if (!hits.length) {
+          html += `<div class="state-block">
+      <div class="state-big">0</div>
+      <div class="state-msg">No results found</div>
+      <div class="state-hint">Try different terms or clear a filter</div>
+    </div>`;
+        } else {
+          html += hits.map(buildCard).join("");
+        }
+        g.innerHTML = html;
+      }
+
+      function renderFacets(facets) {
+        if (
+          !facets ||
+          !facets.classification ||
+          !facets.classification.length
+        ) {
+          document.getElementById("facet-summary").innerHTML = "";
+          return;
+        }
+        // Show top 3 classifications from this page as a summary
+        const top = facets.classification
+          .slice(0, 3)
+          .map((f) => `${f.value} (${f.count})`)
+          .join(" · ");
+        document.getElementById("facet-summary").textContent = top;
+      }
+
+      function renderChips() {
+        const wrap = document.getElementById("active-chips");
+        const chips = [];
+        if (S.q)
+          chips.push({
+            label: `"${S.q}"`,
+            clear: () => {
+              S.q = "";
+              document.getElementById("q").value = "";
+            },
+          });
+        if (S.filterVal)
+          chips.push({
+            label: S.filterVal,
+            clear: () => {
+              S.filterKey = "";
+              S.filterVal = "";
+            },
+          });
+        if (S.sort)
+          chips.push({
+            label: S.sort.replace("+", " "),
+            clear: () => {
+              S.sort = "";
+              document.getElementById("fb-sort").value = "";
+            },
+          });
+
+        wrap.innerHTML = chips
+          .map(
+            (c, i) =>
+              `<button class="chip" onclick="clearChip(${i})">
+      ${esc(c.label)} <span style="opacity:.5">×</span>
+    </button>`,
+          )
+          .join("");
+        // store clearers
+        wrap._chips = chips;
+      }
+
+      function clearChip(i) {
+        const chips = document.getElementById("active-chips")._chips;
+        if (chips && chips[i]) {
+          chips[i].clear();
+          S.page = 1;
+          renderPills();
+          doSearch();
+        }
+      }
+
+      function renderMeta(r) {
+        document.getElementById("meta-count").innerHTML =
+          `<strong>${r.totalHits.toLocaleString()}</strong> results — p.${r.page} / ${r.totalPages}`;
+        document.getElementById("perf").innerHTML =
+          `<em>${r.processingTimeMs}ms</em>`;
+      }
+
+      function renderPagination(page, total) {
+        const pag = document.getElementById("pagination");
+        if (total <= 1) {
+          pag.innerHTML = "";
+          return;
+        }
+        const range = 2,
+          pages = [];
+        for (let i = 1; i <= total; i++) {
+          if (
+            i === 1 ||
+            i === total ||
+            (i >= page - range && i <= page + range)
+          )
+            pages.push(i);
+          else if (pages[pages.length - 1] !== "…") pages.push("…");
+        }
+        pag.innerHTML = [
+          `<button class="pg" onclick="goPage(${page - 1})" ${page === 1 ? "disabled" : ""}>←</button>`,
+          ...pages.map((p) =>
+            p === "…"
+              ? `<button class="pg" disabled>…</button>`
+              : `<button class="pg${p === page ? " active" : ""}" onclick="goPage(${p})">${p}</button>`,
+          ),
+          `<button class="pg" onclick="goPage(${page + 1})" ${page === total ? "disabled" : ""}>→</button>`,
+        ].join("");
+      }
+
+      function renderPills() {
+        const pills = TABS[S.endpoint].pills;
+        document.getElementById("fb-pills").innerHTML = pills
+          .map(
+            (p) =>
+              `<button class="fb-pill${S.filterVal === p.val ? " active" : ""}" onclick="setFilter('${p.key}','${p.val}')">${esc(p.label)}</button>`,
+          )
+          .join("");
+      }
+
+      function updateMasthead() {
+        const lines = TABS[S.endpoint].masthead;
+        document.getElementById("masthead-title").innerHTML = lines
+          .map(
+            (l) => `<div${l.outline ? ' class="outline"' : ""}>${l.text}</div>`,
+          )
+          .join("");
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  FAILURE MODE HANDLING
+      //  Three distinct states:
+      //  1. Full failure  → error state in grid + retry button
+      //  2. Partial load  → banner inside grid, results still shown
+      //  3. Slow network  → warn banner after 3s if still loading
+      // ════════════════════════════════════════════════════════════════════
+      let slowTimer = null;
+
+      function clearBanners() {
+        document.getElementById("err-banner").classList.remove("show");
+        document.getElementById("warn-banner").classList.remove("show");
+        document.getElementById("retry-btn").classList.remove("show");
+        clearTimeout(slowTimer);
+      }
+
+      function showErr(msg) {
+        const el = document.getElementById("err-banner");
+        el.textContent = msg;
+        el.classList.add("show");
+        document.getElementById("retry-btn").classList.add("show");
+      }
+
+      function startSlowWarning() {
+        slowTimer = setTimeout(() => {
+          if (!loading) return;
+          const el = document.getElementById("warn-banner");
+          el.textContent = "Slow connection detected — still loading…";
+          el.classList.add("show");
+        }, 3000);
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  MAIN SEARCH FUNCTION
+      // ════════════════════════════════════════════════════════════════════
+      async function run() {
+        if (loading) return;
+        loading = true;
+        clearBanners();
+        renderSkels();
+        renderChips();
+        UrlSync.push(S);
+        document.getElementById("meta-count").textContent = "Loading…";
+        document.getElementById("perf").innerHTML = "";
+        document.getElementById("pagination").innerHTML = "";
+        document.getElementById("facet-summary").innerHTML = "";
+        startSlowWarning();
+
+        try {
+          const result = await searchClient.search({
+            endpoint: S.endpoint,
+            q: S.q,
+            filterKey: S.filterKey,
+            filterVal: S.filterVal,
+            sort: S.sort,
+            page: S.page,
+          });
+          renderGrid(result.hits, result.partial);
+          renderFacets(result.facets);
+          renderMeta(result);
+          renderPagination(result.page, result.totalPages);
+        } catch (e) {
+          if (e.name === "AbortError") return; // superseded by newer request — do nothing
+          applyGrid();
+          document.getElementById("grid").innerHTML = `<div class="state-block">
+      <div class="state-big">!</div>
+      <div class="state-msg">Cannot reach the data source</div>
+      <div class="state-hint">Check your connection and retry</div>
+    </div>`;
+          document.getElementById("meta-count").textContent = "Error";
+          showErr(`API error: ${e.message}`);
+        } finally {
+          loading = false;
+          clearTimeout(slowTimer);
+          document.getElementById("warn-banner").classList.remove("show");
+        }
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  CONTROLS
+      // ════════════════════════════════════════════════════════════════════
+      function switchTab(ep, btn) {
+        S.endpoint = "";
+        S.q = "";
+        S.filterKey = "";
+        S.filterVal = "";
+        S.sort = "";
+        S.page = 1;
+        S.endpoint = ep;
+        document.getElementById("q").value = "";
+        document.getElementById("fb-sort").value = "";
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        renderPills();
+        updateMasthead();
+        doSearch();
+      }
+
+      function setFilter(key, val) {
+        S.filterKey = key;
+        S.filterVal = val;
+        S.page = 1;
+        renderPills();
+        doSearch();
+      }
+
+      function onSortChange() {
+        S.sort = document.getElementById("fb-sort").value;
+        S.page = 1;
+        doSearch();
+      }
+
+      function setView(v) {
+        S.view = v;
+        document
+          .querySelectorAll(".vb")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById(`vb-${v}`).classList.add("active");
+        renderGrid([], false); // reapply grid class; actual data re-renders on next run
+        doSearch();
+      }
+
+      function goPage(p) {
+        S.page = p;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        doSearch();
+      }
+
+      let dbt;
+      function triggerSearch() {
+        S.q = document.getElementById("q").value;
+        S.page = 1;
+        clearTimeout(dbt);
+        dbt = setTimeout(doSearch, 380);
+      }
+
+      // Wrapper: sync state to URL then run
+      function doSearch() {
+        UrlSync.push(S);
+        run();
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  MODAL — detail view
+      // ════════════════════════════════════════════════════════════════════
+      const modalCache = {};
+
+      function openShell(label) {
+        document.getElementById("modal-label").textContent = label;
+        document.getElementById("modal-img").innerHTML =
+          `<div class="modal-img-none">…</div>`;
+        document.getElementById("modal-info").innerHTML =
+          `<div style="font-family:var(--f-mono);font-size:10px;color:var(--muted);padding:20px">Loading</div>`;
+        document.getElementById("scrim").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function mf(label, val) {
+        if (!val) return "";
+        return `<div class="mf"><div class="mf-l">${label}</div><div class="mf-v">${esc(val)}</div></div>`;
+      }
+
+      async function openWork(id, source) {
+        openShell("Artwork");
+        try {
+          if (source === "met") {
+            // Prefer cached object data captured during search batch-fetch
+            let o = metAdapter._objCache.get(id);
+            if (!o) {
+              const r = await fetch(`${metAdapter.BASE}/objects/${id}`);
+              if (!r.ok) throw new Error(r.status);
+              o = await r.json();
+              metAdapter._objCache.set(id, o);
+            }
+            const img = o.primaryImage || o.primaryImageSmall || "";
+            document.getElementById("modal-img").innerHTML = img
+              ? `<img src="${esc(img)}" alt="${esc(o.title || "")}"/>`
+              : `<div class="modal-img-none">—</div>`;
+            document.getElementById("modal-info").innerHTML = `
+      ${o.department ? `<div class="modal-dept">${esc(o.department)}</div>` : ""}
+      <div class="modal-title">${esc(o.title || "Untitled")}</div>
+      <div class="modal-artist">${esc(o.artistDisplayName || "Unknown")}</div>
+      <hr class="modal-hr">
+      ${mf("Date", o.objectDate)}
+      ${mf("Medium", o.medium)}
+      ${mf("Dimensions", o.dimensions)}
+      ${mf("Classification", o.classification)}
+      ${mf("Culture", o.culture)}
+      ${mf("Accession", o.accessionNumber)}
+      ${mf("Credit", o.creditLine)}
+      ${o.objectURL ? `<a class="modal-link" href="${esc(o.objectURL)}" target="_blank" rel="noopener">View on metmuseum.org</a>` : ""}
+    `;
+            return;
+          }
+          if (!modalCache[id]) {
+            const r = await fetch(`https://whitney.org/api/artworks/${id}`);
+            if (!r.ok) throw new Error(r.status);
+            const d = await r.json();
+            modalCache[id] = d.data?.attributes || d.attributes || d;
+          }
+          const a = modalCache[id];
+          const img = a.image_url || a.primary_image_url || "";
+          document.getElementById("modal-img").innerHTML = img
+            ? `<img src="${esc(img)}" alt="${esc(a.title || "")}"/>`
+            : `<div class="modal-img-none">—</div>`;
+          document.getElementById("modal-info").innerHTML = `
+      ${a.classification ? `<div class="modal-dept">${esc(a.classification)}</div>` : ""}
+      <div class="modal-title">${esc(a.title || "Untitled")}</div>
+      <div class="modal-artist">${esc(a.artist_display_name || a.artist || "Unknown")}</div>
+      <hr class="modal-hr">
+      ${mf("Date", a.date_display || a.date)}
+      ${mf("Medium", a.medium)}
+      ${mf("Dimensions", a.dimensions)}
+      ${mf("Accession", a.accession_number)}
+      ${mf("Credit", a.credit_line)}
+      ${a.url ? `<a class="modal-link" href="${esc(a.url)}" target="_blank" rel="noopener">View on Whitney.org</a>` : ""}
+    `;
+        } catch (e) {
+          document.getElementById("modal-info").innerHTML =
+            `<div style="color:var(--red);font-family:var(--f-mono);font-size:10px;padding:20px">Failed to load — ${esc(e.message)}</div>`;
+        }
+      }
+
+      async function openArtist(id) {
+        openShell("Artist");
+        try {
+          if (!modalCache["a" + id]) {
+            const r = await fetch(`https://whitney.org/api/artists/${id}`);
+            if (!r.ok) throw new Error(r.status);
+            const d = await r.json();
+            modalCache["a" + id] = d.data?.attributes || d.attributes || d;
+          }
+          const a = modalCache["a" + id];
+          document.getElementById("modal-img").innerHTML =
+            `<div class="modal-img-none" style="font-size:72px">${esc((a.name || "?").charAt(0))}</div>`;
+          document.getElementById("modal-info").innerHTML = `
+      <div class="modal-dept">Artist</div>
+      <div class="modal-title">${esc(a.name || "Unknown")}</div>
+      <div class="modal-artist">${esc(a.nationality || "")}</div>
+      <hr class="modal-hr">
+      ${mf("Born", a.birth_year ? a.birth_year + (a.birth_place ? ", " + a.birth_place : "") : "")}
+      ${mf("Died", a.death_year ? a.death_year + (a.death_place ? ", " + a.death_place : "") : "")}
+      ${mf("Active", a.dates)}
+      ${a.url ? `<a class="modal-link" href="${esc(a.url)}" target="_blank" rel="noopener">View on Whitney.org</a>` : ""}
+    `;
+        } catch (e) {
+          document.getElementById("modal-info").innerHTML =
+            `<div style="color:var(--red);font-family:var(--f-mono);font-size:10px;padding:20px">Failed to load — ${esc(e.message)}</div>`;
+        }
+      }
+
+      async function openExhibition(id) {
+        openShell("Exhibition");
+        try {
+          if (!modalCache["e" + id]) {
+            const r = await fetch(`https://whitney.org/api/exhibitions/${id}`);
+            if (!r.ok) throw new Error(r.status);
+            const d = await r.json();
+            modalCache["e" + id] = d.data?.attributes || d.attributes || d;
+          }
+          const a = modalCache["e" + id];
+          const img = a.image_url || a.hero_image_url || "";
+          const dates = [a.start_date, a.end_date].filter(Boolean).join(" – ");
+          document.getElementById("modal-img").innerHTML = img
+            ? `<img src="${esc(img)}" alt="${esc(a.title || "")}"/>`
+            : `<div class="modal-img-none">—</div>`;
+          document.getElementById("modal-info").innerHTML = `
+      <div class="modal-dept">Exhibition</div>
+      <div class="modal-title">${esc(a.title || "Untitled")}</div>
+      <div class="modal-artist">${esc(dates)}</div>
+      <hr class="modal-hr">
+      ${mf("Location", a.location || a.floor)}
+      ${mf("Status", a.status)}
+      ${a.description ? `<div class="mf"><div class="mf-l">Description</div><div class="mf-v" style="font-size:12px;color:var(--muted)">${esc(a.description.slice(0, 420))}${a.description.length > 420 ? "…" : ""}</div></div>` : ""}
+      ${a.url ? `<a class="modal-link" href="${esc(a.url)}" target="_blank" rel="noopener">View on Whitney.org</a>` : ""}
+    `;
+        } catch (e) {
+          document.getElementById("modal-info").innerHTML =
+            `<div style="color:var(--red);font-family:var(--f-mono);font-size:10px;padding:20px">Failed to load — ${esc(e.message)}</div>`;
+        }
+      }
+
+      function closeModal() {
+        document.getElementById("scrim").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function onScrimClick(e) {
+        if (e.target.id === "scrim") closeModal();
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  UTILITY
+      // ════════════════════════════════════════════════════════════════════
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ════════════════════════════════════════════════════════════════════
+      //  BROWSER BACK / FORWARD  — re-reads URL state
+      // ════════════════════════════════════════════════════════════════════
+      window.addEventListener("popstate", () => {
+        Object.assign(S, UrlSync.read());
+        document.getElementById("q").value = S.q;
+        document.getElementById("fb-sort").value = S.sort;
+        document.querySelectorAll(".nav-tab").forEach((t) => {
+          const map = {
+            works: "artworks",
+            artists: "artists",
+            exhibitions: "exhibitions",
+          };
+          t.classList.toggle(
+            "active",
+            map[t.textContent.trim().toLowerCase()] === S.endpoint,
+          );
+        });
+        renderPills();
+        updateMasthead();
+        run();
+      });
+
+      // ════════════════════════════════════════════════════════════════════
+      //  KEYBOARD
+      // ════════════════════════════════════════════════════════════════════
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          document.getElementById("q").focus();
+        }
+      });
+
+      // ════════════════════════════════════════════════════════════════════
+      //  EVENTS
+      // ════════════════════════════════════════════════════════════════════
+      document.getElementById("q").addEventListener("input", triggerSearch);
+      document.getElementById("q").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          clearTimeout(dbt);
+          triggerSearch();
+        }
+      });
+
+      // ════════════════════════════════════════════════════════════════════
+      //  BOOT — restore from URL or start fresh
+      // ════════════════════════════════════════════════════════════════════
+      (() => {
+        const fromUrl = UrlSync.read();
+        Object.assign(S, fromUrl);
+        document.getElementById("q").value = S.q;
+        document.getElementById("fb-sort").value = S.sort;
+        document.querySelectorAll(".nav-tab").forEach((t) => {
+          const map = {
+            works: "artworks",
+            artists: "artists",
+            exhibitions: "exhibitions",
+          };
+          t.classList.toggle(
+            "active",
+            map[t.textContent.trim().toLowerCase()] === S.endpoint,
+          );
+        });
+        renderPills();
+        updateMasthead();
+        run();
+      })();
+    </script>
+  </body>
+</html>
